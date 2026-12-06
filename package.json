@@ -1,0 +1,1 @@
+{"description":"Solana Graveyard — how many Solana launchpad tokens actually survive? A live dashboard built on the CoinGecko API for the Long Tail hackathon (Analytics, Data & Media track).","engines":{"node":">=20"},"license":"MIT","name":"solana-graveyard","scripts":{"fetch":"node scripts/fetch-snapshot.mjs","start":"node server.mjs"},"type":"module","version":"0.1.0"}

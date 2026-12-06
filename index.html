@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Solana Graveyard — how many launchpad tokens actually survive?</title>
+<meta name="description" content="A live dashboard measuring survival of tokens launched on Solana's major launchpads (pump.fun, Raydium LaunchLab, Meteora DBC), built on CoinGecko API data.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="#">&#9760; Solana Graveyard</a>
+    <nav>
+      <a href="#curve">Survival curve</a>
+      <a href="#scores">Launchpads</a>
+      <a href="#checker">Survival-odds checker</a>
+      <a href="#graveyard">The graveyard</a>
+      <a href="#feed">Live launches</a>
+      <a href="#method">Method</a>
+    </nav>
+    <span class="badge" id="dataStamp">loading data&hellip;</span>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="kicker">CoinGecko API &times; Superteam &mdash; Long Tail Hackathon &middot; Analytics, Data &amp; Media</p>
+    <h1>How many Solana tokens<br>actually <span class="accent">survive?</span></h1>
+    <p class="lede">Every day, thousands of tokens launch on pump.fun, Raydium LaunchLab and Meteora DBC.
+      We sampled <strong id="heroN">…</strong> of them with live CoinGecko data and checked who is still
+      trading a week later.</p>
+    <div class="hero-stats" id="heroStats"></div>
+    <p class="hero-note" id="heroNote"></p>
+  </section>
+
+  <section id="curve" class="card">
+    <div class="card-head">
+      <h2>The survival curve</h2>
+      <p class="sub">Share of sampled tokens still <strong>trading</strong> (24h volume &gt; $0) at each age, by launchpad.
+        Day 0 is the launch day itself. Data: CoinGecko Pro API (megafilter + tokens/multi).</p>
+    </div>
+    <div class="chart-wrap">
+      <svg id="curveChart" viewBox="0 0 760 340" role="img" aria-label="Survival curve chart"></svg>
+      <div class="legend" id="curveLegend"></div>
+    </div>
+    <div class="stat-grid" id="cohortTable"></div>
+  </section>
+
+  <section id="scores" class="card">
+    <div class="card-head">
+      <h2>Launchpad survival scores</h2>
+      <p class="sub">Score = 60% &times; share alive at 30 days + 40% &times; share alive at 7 days
+        (&ldquo;alive&rdquo; = meaningful liquidity or still trading). Higher is better. n = sample size.</p>
+    </div>
+    <div class="score-grid" id="scoreGrid"></div>
+  </section>
+
+  <section id="checker" class="card">
+    <div class="card-head">
+      <h2>Survival-odds checker</h2>
+      <p class="sub">Paste any Solana token address. We pull its live stats from CoinGecko
+        (via the local API proxy when running with <code>npm start</code>; otherwise DexScreener)
+        and score it against the historical distribution above. Every figure links to its source.</p>
+    </div>
+    <form id="checkForm" class="check-form">
+      <input id="tokenInput" type="text" spellcheck="false" autocomplete="off"
+        placeholder="e.g. DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263 (BONK)">
+      <button type="submit" id="checkBtn">Check survival odds</button>
+    </form>
+    <p class="form-hint">Try: BONK <code>DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263</code> &middot; or any pump.fun mint ending in <code>pump</code></p>
+    <div id="checkResult" class="check-result" hidden></div>
+  </section>
+
+  <section id="graveyard" class="card">
+    <div class="card-head">
+      <h2>The graveyard</h2>
+      <p class="sub">The 28–30-day-old cohort, largest survivors first. &ldquo;Dead&rdquo; means no meaningful
+        liquidity and no trades in the last 24h. &ldquo;Zombie&rdquo; means liquidity remains but nobody trades it.</p>
+      <div class="toggle">
+        <button data-cohort="day30" class="on">28–30 days old</button>
+        <button data-cohort="day7">6–8 days old</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Token</th><th>Launchpad</th><th>Launched</th><th>Reserve</th><th>24h vol</th><th>FDV</th><th>Status</th><th></th></tr></thead>
+        <tbody id="graveBody"></tbody>
+      </table>
+    </div>
+    <p class="table-note" id="graveNote"></p>
+  </section>
+
+  <section id="feed" class="card">
+    <div class="card-head">
+      <h2>Live launches</h2>
+      <p class="sub">The newest Solana pools across the three launchpads, fresh from CoinGecko.
+        Watch them being born — most will be in the graveyard within a week.</p>
+      <button id="refreshFeed" class="small-btn">Refresh live</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Token</th><th>Launchpad</th><th>Launched</th><th>Reserve</th><th>24h vol</th><th>Price</th><th></th></tr></thead>
+        <tbody id="feedBody"></tbody>
+      </table>
+    </div>
+    <p class="table-note" id="feedNote"></p>
+  </section>
+
+  <section id="method" class="card">
+    <div class="card-head"><h2>Method &amp; sources</h2></div>
+    <div class="method-grid">
+      <div>
+        <h3>How the numbers are made</h3>
+        <ul id="methodList"></ul>
+        <p class="fine">Caveat: the megafilter returns pools still indexed by GeckoTerminal.
+          Fully delisted pools may be undercounted, so survival shares are an <em>upper bound</em> —
+          the real graveyard is, if anything, bigger.</p>
+      </div>
+      <div>
+        <h3>CoinGecko endpoints used</h3>
+        <ul class="mono">
+          <li><code>GET /onchain/pools/megafilter</code> — cohort intake by launchpad &amp; pool age</li>
+          <li><code>GET /onchain/networks/solana/tokens/multi/{addresses}</code> — token-level reserve &amp; volume</li>
+          <li><code>GET /onchain/networks/solana/pools/{address}/ohlcv/day</code> — 30-day drawdown from high</li>
+          <li><code>GET /onchain/networks/solana/tokens/{address}</code> — checker token facts</li>
+          <li><code>GET /onchain/networks/solana/tokens/{address}/top_holders</code> — checker holder concentration</li>
+        </ul>
+        <h3>Other data</h3>
+        <ul>
+          <li>DexScreener public API — fallback for the checker when the local proxy is not running.</li>
+          <li>Solana RPC <code>getAccountInfo</code> — mint / freeze authority check (best effort).</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>Built Dec 2026 for the Long Tail hackathon (CoinGecko API &times; Superteam).
+      Data by <a href="https://www.coingecko.com" target="_blank" rel="noopener">CoinGecko</a> —
+      <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko API</a> ·
+      <a href="https://github.com/zyj3057459828-rgb/solana-graveyard" target="_blank" rel="noopener">Source on GitHub</a>.
+      Not financial advice. Tokens shown are samples, not recommendations.</p>
+    <p class="fine">Snapshot: <span id="snapTime">—</span> &middot; mode: <span id="snapMode">—</span></p>
+  </footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
