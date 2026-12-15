@@ -10,21 +10,25 @@ Built for the **Long Tail hackathon** (CoinGecko API × Superteam), track
 ![Dashboard](docs/screenshots/01-dashboard-top.png)
 ![Survival-odds checker](docs/screenshots/03-checker-bonk.png)
 
-## The headline (live data, 6 Dec 2026)
+## The headline (live data, refreshed 15 Dec 2026)
 
-Sampled **739 tokens** across pump.fun, Raydium LaunchLab and Meteora DBC
-(up to 100 pools per launchpad per age window, via the CoinGecko megafilter):
+Sampled **712 tokens** across pump.fun, Raydium LaunchLab and Meteora DBC
+(up to 100 pools per launchpad per age window, via the CoinGecko megafilter;
+snapshot generated 2026-12-15 09:55 CST):
 
 | | pump.fun | Raydium LaunchLab | Meteora DBC |
 |---|---|---|---|
-| Still trading at day 7 | **0%** (n=100) | 1% (n=100) | 1% (n=100) |
-| Alive at day 30 | 20% (n=100) | 81.8% (n=33) | 50% (n=6) |
-| Median drawdown from 30d high | 41.9% | 55.2% | 39.0% |
+| Still trading at day 7 | **6%** (n=100) | 1% (n=100) | 35% (n=100) |
+| Alive at day 30 | 15% (n=100) | 85.7% (n=7) | 40% (n=5) |
+| Median drawdown from 30d high | 58.1% (n=2) | 77.5% (n=6) | 59.5% (n=5) |
 
-In plain English: **99% of sampled launchpad tokens have zero trades within a
-week of launching.** The few that survive a month are down ~40–55% from their
-30-day high. Two individual tokens were spot-checked against the pool endpoint
-to confirm the zero-volume readings are real, not an API artifact.
+In plain English: **on pump.fun and Raydium LaunchLab, 94–99% of sampled
+tokens have zero trades within a week of launching**; Meteora DBC is the
+exception, with 35% still trading at day 7. Day-30 samples for LaunchLab and
+Meteora are small (n=7 and n=5), so treat those shares as indicative. The few
+that survive a month are down ~58–78% from their 30-day high. Individual
+tokens were spot-checked against the pool endpoint to confirm the zero-volume
+readings are real, not an API artifact.
 
 ## What it does
 
@@ -118,7 +122,7 @@ server.mjs            static server + CoinGecko proxy (key stays server-side)
 scripts/
   fetch-snapshot.mjs  cohort pipeline -> data/snapshot.json
   lib.mjs             .env loader + CoinGecko client + stats helpers
-data/snapshot.json    committed snapshot (739 tokens, generated 2026-12-06)
+data/snapshot.json    committed snapshot (712 tokens, generated 2026-12-15)
 docs/screenshots/     screenshots used in this README
 .env.example          CG_API_KEY= (no real key)
 ```
